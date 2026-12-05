@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tasty Satara - Food Ordering</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#fff5f0;padding:15px;padding-bottom:90px}
+.header{background:#ff4757;color:white;padding:18px;border-radius:15px}
+.header h2{font-size:22px}
+.header p{font-size:13px;opacity:0.9}
+.search{margin:12px 0}
+.search input{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px}
+.cat{display:flex;gap:8px;overflow:auto;margin-bottom:12px}
+.cat button{white-space:nowrap;padding:8px 15px;border:none;border-radius:20px;background:#ffe0e0;cursor:pointer}
+.cat button.active{background:#ff4757;color:white}
+.card{background:white;border-radius:15px;overflow:hidden;margin-bottom:15px;box-shadow:0 2px 10px rgba(0,0,0,0.08);display:flex}
+.card img{width:110px;height:110px;object-fit:cover}
+.info{padding:12px;flex:1}
+.info h3{font-size:16px}
+.info p{font-size:12px;color:#777;margin:3px 0}
+.price{font-weight:bold;color:#ff4757}
+.addBtn{background:#ff4757;color:white;border:none;padding:7px 14px;border-radius:20px;float:right;cursor:pointer}
+.locBtn{background:#2ed573;color:white;border:none;padding:10px;border-radius:10px;width:100%;margin-top:8px}
+.bottomNav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px;box-shadow:0 -2px 10px rgba(0,0,0,0.1)}
+.bottomNav button{border:none;background:none;font-size:14px;cursor:pointer;padding:5px 10px}
+.bottomNav button.active{color:#ff4757;font-weight:bold}
+.page{display:none}
+.page.active{display:block}
+.cartItem{background:white;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.qty button{padding:4px 10px;border-radius:50%;border:1px solid #ddd;background:#fff}
+.orderCard{background:white;border-radius:12px;padding:14px;margin-bottom:12px}
+.input{width:100%;padding:11px;margin:7px 0;border:1px solid #ddd;border-radius:10px}
+.bigBtn{width:100%;padding:13px;background:#ff4757;color:white;border:none;border-radius:10px;font-weight:bold;margin-top:10px}
+.offer{background:#fff3cd;padding:12px;border-radius:12px;margin:10px 0;font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 : HOME -->
+<div id="page-home" class="page active">
+  <div class="header">
+    <h2>🍔 Tasty Satara</h2>
+    <p id="locText">📍 Location: Satara, Maharashtra</p>
+    <button class="locBtn" onclick="getLocation()">📍 Get My Location</button>
+  </div>
+  <div class="offer">🎉 Offer: ₹499+ Order var FREE Delivery!</div>
+  <div class="search"><input type="text" id="searchInput" placeholder="Search - Vada Pav, Biryani..." onkeyup="renderFood()"></div>
+  <div class="cat">
+    <button class="active" onclick="setCat('All',this)">All</button>
+    <button onclick="setCat('Maharashtrian',this)">Maharashtrian</button>
+    <button onclick="setCat('Fast Food',this)">Fast Food</button>
+    <button onclick="setCat('South Indian',this)">South Indian</button>
+    <button onclick="setCat('Biryani',this)">Biryani</button>
+  </div>
+  <div id="foodList"></div>
+</div>
+
+<!-- PAGE 2 : CART -->
+<div id="page-cart" class="page">
+  <h2 style="margin-bottom:10px">🛒 Your Cart</h2>
+  <div id="cartPageItems"></div>
+  <div id="cartPageTotal" style="background:white;padding:14px;border-radius:12px;margin-top:10px"></div>
+  <input class="input" id="custName" placeholder="Tuzhe Nav">
+  <input class="input" id="custAddr" placeholder="Address - ex: Satara Station Road">
+  <input class="input" id="custPhone" placeholder="Mobile Number">
+  <button class="bigBtn" onclick="placeOrder()">Place Order →</button>
+  <button class="bigBtn" style="background:#ddd;color:#333" onclick="showPage('home')">Continue Shopping</button>
+</div>
+
+<!-- PAGE 3 : ORDERS -->
+<div id="page-orders" class="page">
+  <h2 style="margin-bottom:10px">📦 My Orders</h2>
+  <div id="ordersList"></div>
+  <div style="background:white;padding:15px;border-radius:12px;text-align:center;margin-top:10px">
+    <h3>📸 Upload Food Photo</h3>
+    <p style="font-size:12px;color:#777">Module 05 - Camera / Gallery Feature</p>
+    <input type="file" accept="image/*" capture="camera" onchange="previewPhoto(event)" style="margin-top:10px">
+    <img id="photoPreview" style="width:100%;border-radius:10px;margin-top:10px;display:none">
+  </div>
+</div>
+
+<!-- PAGE 4 : PROFILE -->
+<div id="page-profile" class="page">
+  <div style="background:white;padding:20px;border-radius:15px;text-align:center">
+    <div style="font-size:50px">👩</div>
+    <h2>Sanika Yewale</h2>
+    <p style="color:#777">Satara, Maharashtra</p>
+    <p style="margin-top:10px">⭐ 4.8 Rating | 🍔 12 Orders</p>
+  </div>
+  <div style="background:white;padding:15px;border-radius:12px;margin-top:12px">
+    <p>📍 Saved Address: Satara Station Road</p><hr style="margin:8px 0">
+    <p>📞 Help: 1800-123-456</p><hr style="margin:8px 0">
+    <p>ℹ️ About Tasty Satara - Module 05 Project</p>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottomNav">
+  <button id="nav-home" class="active" onclick="showPage('home')">🏠<br>Home</button>
+  <button id="nav-cart" onclick="showPage('cart')">🛒<br>Cart <span id="cartBadge"></span></button>
+  <button id="nav-orders" onclick="showPage('orders')">📦<br>Orders</button>
+  <button id="nav-profile" onclick="showPage('profile')">👩<br>Profile</button>
+</div>
+
+<script>
+let foods = [
+  {id:1,name:"Vada Pav",cat:"Maharashtrian",price:25,desc:"Satara Special Crispy Vada Pav",img:"https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=300"},
+  {id:2,name:"Misal Pav",cat:"Maharashtrian",price:70,desc:"Spicy Misal with Farsan",img:"https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=300"},
+  {id:3,name:"Chicken Biryani",cat:"Biryani",price:180,desc:"Dum Biryani with Raita",img:"https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=300"},
+  {id:4,name:"Veg Pizza",cat:"Fast Food",price:199,desc:"Cheesy Veg Pizza",img:"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=300"},
+  {id:5,name:"Masala Dosa",cat:"South Indian",price:60,desc:"Crispy Dosa with Chutney",img:"https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=300"},
+  {id:6,name:"Paneer Tikka",cat:"Fast Food",price:150,desc:"Grilled Paneer Tikka",img:"https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=300"},
+  {id:7,name:"Cold Coffee",cat:"Fast Food",price:80,desc:"Chilled Cold Coffee",img:"https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=300"},
+  {id:8,name:"Idli Sambar",cat:"South Indian",price:50,desc:"Soft Idli with Sambar",img:"https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=300"},
+];
+let cart = JSON.parse(localStorage.getItem('foodCart')||'[]');
+let orders = JSON.parse(localStorage.getItem('foodOrders')||'[]');
+let currentCat = 'All';
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.bottomNav button').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.getElementById('nav-'+p).classList.add('active');
+  if(p==='cart') renderCartPage();
+  if(p==='orders') renderOrders();
+  window.scrollTo(0,0);
+}
+function setCat(c,btn){ currentCat=c; document.querySelectorAll('.cat button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderFood(); }
+function renderFood(){
+  let q = document.getElementById('searchInput').value.toLowerCase();
+  let filtered = foods.filter(f=> (currentCat==='All'||f.cat===currentCat) && f.name.toLowerCase().includes(q));
+  document.getElementById('foodList').innerHTML = filtered.map(f=>`
+    <div class="card"><img src="${f.img}"><div class="info"><h3>${f.name}</h3><p>${f.desc}</p><p>⭐ 4.5 • ${f.cat}</p><span class="price">₹${f.price}</span><button class="addBtn" onclick="addToCart(${f.id})">ADD +</button></div></div>`).join('');
+  updateBadge();
+}
+function addToCart(id){
+  let item = cart.find(i=>i.id===id);
+  if(item) item.qty++; else cart.push({id,qty:1});
+  localStorage.setItem('foodCart',JSON.stringify(cart));
+  updateBadge(); alert('Added to Cart! Cart Page madhe bagh!');
+}
+function updateBadge(){
+  let count = cart.reduce((s,i)=>s+i.qty,0);
+  document.getElementById('cartBadge').innerText = count>0 ? '('+count+')' : '';
+}
+function renderCartPage(){
+  if(cart.length===0){ document.getElementById('cartPageItems').innerHTML='<p style="background:white;padding:15px;border-radius:12px">Cart Empty aahe! Home varun add kar.</p>'; document.getElementById('cartPageTotal').innerHTML=''; return; }
+  let total=0; let html='';
+  cart.forEach((i,idx)=>{ let f=foods.find(x=>x.id===i.id); total+=f.price*i.qty; html+=`<div class="cartItem"><div><b>${f.name}</b><br>₹${f.price} x ${i.qty} = ₹${f.price*i.qty}</div><div class="qty"><button onclick="changeQty(${idx},-1)">-</button> ${i.qty} <button onclick="changeQty(${idx},1)">+</button></div></div>`; });
+  document.getElementById('cartPageItems').innerHTML=html;
+  let delivery = total>=499?0:30;
+  document.getElementById('cartPageTotal').innerHTML=`<p>Subtotal: ₹${total}</p><p>Delivery: ₹${delivery}</p><h3 style="margin-top:5px">Total: ₹${total+delivery}</h3>`;
+}
+function changeQty(idx,delta){ cart[idx].qty+=delta; if(cart[idx].qty<=0) cart.splice(idx,1); localStorage.setItem('foodCart',JSON.stringify(cart)); updateBadge(); renderCartPage(); }
+function getLocation(){
+  if(navigator.geolocation){
+    document.getElementById('locText').innerText='📍 Fetching Location...';
+    navigator.geolocation.getCurrentPosition(p=>{ document.getElementById('locText').innerText=`📍 Location: Lat ${p.coords.latitude.toFixed(2)}, Lon ${p.coords.longitude.toFixed(2)} - Satara Area`; alert('Location Milali! GPS Working!'); },()=>{ alert('Location allow kar!'); document.getElementById('locText').innerText='📍 Location: Satara, Maharashtra'; });
+  } else alert('GPS not supported');
+}
+function placeOrder(){
+  if(cart.length===0){ alert('Cart empty!'); return; }
+  let name=document.getElementById('custName').value;
+  if(!name){ alert('Nav tak!'); return; }
+  let total=cart.reduce((s,i)=>{let f=foods.find(x=>x.id===i.id); return s+f.price*i.qty},0);
+  orders.unshift({name,total,items:cart.length,date:new Date().toLocaleString(),status:"Preparing..."});
+  localStorage.setItem('foodOrders',JSON.stringify(orders));
+  cart=[]; localStorage.removeItem('foodCart'); updateBadge();
+  alert('Order Placed! 🎉 Thank you '+name+'! 30 min madhe delivery honar!');
+  showPage('orders');
+}
+function renderOrders(){
+  if(orders.length===0){ document.getElementById('ordersList').innerHTML='<p style="background:white;padding:15px;border-radius:12px">Ajun kahi order nahi.</p>'; return; }
+  document.getElementById('ordersList').innerHTML=orders.map(o=>`<div class="orderCard"><b>Order - ₹${o.total}</b><br><small>${o.date} • ${o.items} items • ${o.name}</small><br><span style="color:green">● ${o.status}</span></div>`).join('');
+}
+function previewPhoto(e){
+  let file=e.target.files[0]; if(!file) return;
+  let url=URL.createObjectURL(file);
+  let img=document.getElementById('photoPreview'); img.src=url; img.style.display='block';
+  alert('Photo Upload Zala! Camera Feature Working!');
+}
+renderFood();
+</script>
+</body>
+</html>
